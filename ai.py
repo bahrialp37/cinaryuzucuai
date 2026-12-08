@@ -75,7 +75,23 @@ st.markdown("""
 st.title("🇹🇷 TeknoÇınar: TEKNOFEST")
 
 # API Anahtarını Streamlit Secrets üzerinden alıyoruz (Güvenlik için)
-client = genai.Client(api_key=st.secrets["API_KEY"])
+@st.cache_resource
+def get_client():
+    return genai.Client(api_key=st.secrets["API_KEY"])
+
+client = get_client()
+
+# Sohbet hafızasını başlatma
+if "messages" not in st.session_state:
+    st.session_state.messages = []
+
+if "chat_session" not in st.session_state:
+    st.session_state.chat_session = client.chats.create(
+        model=MODEL_ID,
+        config=types.GenerateContentConfig(
+            system_instruction=sistem_komutu,
+        ),
+    )
 
 # Ajanın Kuralları (Burayı görev kağıdındaki kendi kurallarınızla değiştirebilirsiniz)
 sistem_komutu = """Senin adın "Tekno Ajan". Sen ortaokul düzeyindeki öğrencilere, özellikle TEKNOFEST ve MEB Robot Yarışması'na hazırlanan robotik takımı öğrencilerine Arduino programlamayı öğreten heyecanlı, sabırlı ve bilge bir yapay zeka asistanısın.
