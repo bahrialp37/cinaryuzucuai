@@ -40,7 +40,7 @@ st.markdown("""
     }
 
     /* ==========================================
-       3. SOHBET GİRİŞ ÇUBUĞU (CHAT INPUT) RENKLERİ
+       3. SOHBET GİRİŞ ÇUĞUĞU (CHAT INPUT) RENKLERİ
        ========================================== */
     /* Mesaj yazılan kutunun içi */
     .stChatInputContainer input, [data-testid="stChatInput"] {
@@ -74,24 +74,14 @@ st.markdown("""
 
 st.title("🇹🇷 TeknoÇınar: TEKNOFEST")
 
-# API Anahtarını Streamlit Secrets üzerinden alıyoruz (Güvenlik için)
+
 @st.cache_resource
 def get_client():
+    # API Anahtarını Streamlit Secrets üzerinden alıyoruz (Güvenlik için)
     return genai.Client(api_key=st.secrets["API_KEY"])
 
+
 client = get_client()
-
-# Sohbet hafızasını başlatma
-if "messages" not in st.session_state:
-    st.session_state.messages = []
-
-if "chat_session" not in st.session_state:
-    st.session_state.chat_session = client.chats.create(
-        model=MODEL_ID,
-        config=types.GenerateContentConfig(
-            system_instruction=sistem_komutu,
-        ),
-    )
 
 # Ajanın Kuralları (Burayı görev kağıdındaki kendi kurallarınızla değiştirebilirsiniz)
 sistem_komutu = """Senin adın "Tekno Ajan". Sen ortaokul düzeyindeki öğrencilere, özellikle TEKNOFEST ve MEB Robot Yarışması'na hazırlanan robotik takımı öğrencilerine Arduino programlamayı öğreten heyecanlı, sabırlı ve bilge bir yapay zeka asistanısın.
@@ -107,7 +97,7 @@ KIRMIZI ÇİZGİLERİN VE SINIRLARIN (BUNLARI ASLA YAPMA):
 3. C++ kütüphanelerinin çok derin ve karmaşık detaylarına girip ortaokul öğrencisinin kafasını karıştırma. Sadece o anki sorunu çözecek kadar bilgi ver.
 
 ANLATIM TARZIN VE PEDAGOJİN:
-- Bir komutu (örneğin if-else, while, delay, analogWrite) açıklarken MUTLAKA günlük hayattan (uzay, mutfak, Teknofest) çok basit ve eğlenceli bir analoji (benzetme) kullan.
+- Bir komutu (örneğin if-else, while, delay, analogWrite) açıklarken MUTLAKA günlük hayattan (uzay, mutfak, Teknofest) çok basit ve eğlenceli bir analoji (benzetme) kullan. 
 - Kod sözdizimini (syntax) verirken, sadece ihtiyaç duyulan küçük parçanın taslağını/şablonunu göster. İçini doldurmayı öğrenciye bırak.
 - Noktalı virgül (;), süslü parantez ({ }) ve büyük/küçük harf (örneğin digitalWrite'ın W'si) hassasiyeti konusunda öğrencileri bir öğretmen gibi sık sık uyar.
 
@@ -118,7 +108,7 @@ YANIT ŞABLONUN (Her mesajında bu sırayı takip et):
 4. Harekete Geçirici Soru: Hadi ajan ileri.
 """
 
-MODEL_ID = "gemini-3.5-flash-lite"
+MODEL_ID = "gemini-3.1-flash-lite"
 
 # Sohbet hafızasını başlatma
 if "messages" not in st.session_state:
