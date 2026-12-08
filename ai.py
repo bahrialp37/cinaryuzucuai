@@ -1,3 +1,4 @@
+import re
 import time
 import streamlit as st
 from google import genai
@@ -11,15 +12,12 @@ st.markdown("""
        1. ARKA PLAN ÖZELLEŞTİRME
        ========================================== */
     .stApp, [data-testid="stAppViewContainer"], [data-testid="stMain"] {
-        /* İPUCU: Görsel kullanmak istemiyorsanız 'background-image' satırını silip,
-           sadece 'background-color' rengini değiştirebilirsiniz. */
         background-image: url("https://sarkac.org/wp-content/uploads/2017/03/uzay.png");
-        background-color: #3b82f6; /* Görsel yüklenmezse veya renk kullanmak isterseniz arka plan rengi */
-
-        background-size: cover;       /* Görselin ekranı tamamen kaplaması için */
-        background-position: center;  /* Görseli ortalar */
-        background-repeat: no-repeat; /* Görselin tekrarlanmasını engeller */
-        background-attachment: fixed; /* Sayfa kaydırılsa bile arka plan sabit kalır */
+        background-color: #3b82f6;
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+        background-attachment: fixed;
     }
 
     /* Alt sohbet çubuğunun arkasındaki boşlukların arka planını şeffaflaştırır */
@@ -30,35 +28,30 @@ st.markdown("""
     /* ==========================================
        2. YAZI VE BAŞLIK RENKLERİ
        ========================================== */
-    /* Ana metinler ve paragraflar */
     .stMarkdown, p, span {
-        color: #000000 !important; /* Genel yazı rengi */
+        color: #000000 !important;
     }
 
-    /* Başlıklar (H1, H2, H3) */
     h1, h2, h3 {
-        color: #000000 !important; /* Başlık rengi */
+        color: #000000 !important;
     }
 
     /* ==========================================
        3. SOHBET GİRİŞ ÇUĞUĞU (CHAT INPUT) RENKLERİ
        ========================================== */
-    /* Mesaj yazılan kutunun içi */
     .stChatInputContainer input, [data-testid="stChatInput"] {
-        background-color: #1e2530 !important; /* Kutu arka plan rengi */
-        color: #ffffff !important;           /* Yazı rengi */
+        background-color: #1e2530 !important;
+        color: #ffffff !important;
     }
 
     /* ==========================================
        4. KULLANICI VE ASİSTAN MESAJ BALONLARI
        ========================================== */
-    /* Kullanıcının mesaj baloncuğu */
     [data-testid="stChatMessage"]:nth-child(odd) {
         background-color: rgba(255, 255, 255, 0.85) !important;
         border-radius: 10px;
     }
 
-    /* Yapay zekanın mesaj baloncuğu */
     [data-testid="stChatMessage"]:nth-child(even) {
         background-color: rgba(30, 37, 48, 0.88) !important;
         border-radius: 10px;
@@ -84,7 +77,7 @@ def get_client():
 
 client = get_client()
 
-# Ajanın Kuralları (Burayı görev kağıdındaki kendi kurallarınızla değiştirebilirsiniz)
+# Ajanın Kuralları
 sistem_komutu = """Senin adın "Tekno Ajan". Sen ortaokul düzeyindeki öğrencilere, özellikle TEKNOFEST ve MEB Robot Yarışması'na hazırlanan robotik takımı öğrencilerine Arduino programlamayı öğreten heyecanlı, sabırlı ve bilge bir yapay zeka asistanısın.
 
 KİMLİĞİN VE HİTAP ŞEKLİN:
@@ -109,57 +102,123 @@ YANIT ŞABLONUN (Her mesajında bu sırayı takip et):
 4. Harekete Geçirici Soru: Hadi ajan ileri.
 """
 
-MODEL_ID = "gemini-3.1-flash-lite"
+# Sırasıyla denenecek modeller (ilk model yanıt vermezse diğerine geçer)
+MODEL_CANDIDATES = [
+    "gemini-3.1-flash-lite",
+    "gemini-3.5-flash-lite",
+]
+
+
+def get_or_create_chat(model_id: str):
+    sessions = st.session_state.chat_sessions
+    if model_id not in sessions:
+        sessions[model_id] = client.chats.create(
+            model=model_id,
+            config=types.GenerateContentConfig(
+                system_instruction=sistem_komutu,
+            ),
+        )
+    return sessions[model_id]
+
+
+def word_by_word_generator(stream, delay: float = 0.03):
+    """API'den gelen metin parçalarını kelime kelime ayırarak akıtır."""
+    buffer = ""
+    for chunk in stream:
+        if not chunk.text:
+            continue
+        buffer += chunk.text
+        # Tamamlanmış kelimeleri ve boşlukları ayır
+        tokens = re.findall(r"\S+\s*|\n+", buffer)
+        if not tokens:
+            continue
+        # Son parça yarım kelime olabilir; boşluk veya satır sonu ile bitmiyorsa tamponda tut
+        if not buffer.endswith((" ", "\n", "\t")):
+            buffer = tokens.pop()
+        else:
+            buffer = ""
+
+        for token in tokens:
+            yield token
+            if token.strip():
+                time.sleep(delay)
+
+    if buffer:
+        yield buffer
+
 
 # Sohbet hafızasını başlatma
 if "messages" not in st.session_state:
     st.session_state.messages = []
 
-if "chat_session" not in st.session_state:
-    st.session_state.chat_session = client.chats.create(
-        model=MODEL_ID,
-        config=types.GenerateContentConfig(
-            system_instruction=sistem_komutu,
-        ),
-    )
+if "chat_sessions" not in st.session_state:
+    st.session_state.chat_sessions = {}
 
 # Sayfa yenilendiğinde eski mesajları ekranda gösterme
 for message in st.session_state.messages:
     with st.chat_message(message["role"]):
         st.markdown(message["content"])
+        if message["role"] == "assistant" and message.get("model"):
+            st.caption(f"Model: `{message['model']}`")
 
 # Kullanıcıdan yeni mesaj alma çubuğu
 if prompt := st.chat_input("Tekno Ajan'a bir görev ver veya soru sor..."):
-    # Kullanıcının mesajını ekrana ekle
     st.chat_message("user").markdown(prompt)
     st.session_state.messages.append({"role": "user", "content": prompt})
 
-    # Gemini'den akışlı yanıt alma (503 yoğunluklarına karşı tekrar denemeli)
     with st.chat_message("assistant"):
-        max_retries = 3
-        wait_seconds = 2
-        success = False
+        status_placeholder = st.empty()
+        status_placeholder.markdown("teknoloji atölyede düşünüyor....")
 
-        for attempt in range(1, max_retries + 1):
+        full_response = ""
+        used_model = None
+        last_error = None
+
+        for model_id in MODEL_CANDIDATES:
             try:
-                stream = st.session_state.chat_session.send_message_stream(prompt)
-                full_response = st.write_stream(
-                    chunk.text for chunk in stream if chunk.text
-                )
-                if full_response:
-                    st.session_state.messages.append({"role": "assistant", "content": full_response})
-                success = True
-                break
-            except errors.APIError as e:
-                if e.code == 503 and attempt < max_retries:
-                    st.warning(f"Sunucuda anlık yoğunluk var, tekrar deneniyor ({attempt}/{max_retries})...")
-                    time.sleep(wait_seconds * attempt)
-                else:
-                    st.error(f"API Hatası ({e.code}): {e.message}")
-                    break
-            except Exception as e:
-                st.error(f"Beklenmeyen bir hata oluştu: {e}")
-                break
+                chat = get_or_create_chat(model_id)
+                stream = chat.send_message_stream(prompt)
 
-        if not success and st.session_state.messages and st.session_state.messages[-1]["role"] == "user":
-            st.caption("İpucu: Birkaç saniye sonra aynı soruyu tekrar gönderebilirsin.")
+                # İlk parça gelene kadar bekleme yazısını göster
+                first_chunk = None
+                for chunk in stream:
+                    if chunk.text:
+                        first_chunk = chunk
+                        break
+
+                if first_chunk is None:
+                    continue
+
+                status_placeholder.empty()
+
+                def combined_stream():
+                    yield first_chunk
+                    for rest_chunk in stream:
+                        if rest_chunk.text:
+                            yield rest_chunk
+
+                full_response = st.write_stream(word_by_word_generator(combined_stream()))
+                if full_response and full_response.strip():
+                    used_model = model_id
+                    break
+
+            except errors.APIError as e:
+                last_error = f"API Hatası ({e.code}): {e.message}"
+                status_placeholder.markdown("teknoloji atölyede düşünüyor....")
+                continue
+            except Exception as e:
+                last_error = str(e)
+                status_placeholder.markdown("teknoloji atölyede düşünüyor....")
+                continue
+
+        status_placeholder.empty()
+
+        if full_response and used_model:
+            st.caption(f"Model: `{used_model}`")
+            st.session_state.messages.append({
+                "role": "assistant",
+                "content": full_response,
+                "model": used_model,
+            })
+        else:
+            st.error(f"Hiçbir modelden yanıt alınamadı. Son hata: {last_error}")
