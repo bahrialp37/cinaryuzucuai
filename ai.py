@@ -29,11 +29,11 @@ st.markdown("""
        2. YAZI VE BAŞLIK RENKLERİ
        ========================================== */
     .stMarkdown, p, span {
-        color: #ffffff !important;
+        color: #000000 !important;
     }
 
     h1, h2, h3 {
-        color: #000000 !important;
+        color: #ffffff !important;
     }
 
     /* ==========================================
