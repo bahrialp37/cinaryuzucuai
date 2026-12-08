@@ -33,7 +33,7 @@ st.markdown("""
     }
 
     h1, h2, h3 {
-        color: #ffffff !important;
+        color: #000000 !important;
     }
 
     /* ==========================================
