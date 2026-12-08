@@ -1,5 +1,6 @@
 import streamlit as st
-import google.generativeai as genai
+from google import genai
+from google.genai import types
 
 # Sayfa tasarımı
 st.set_page_config(page_title="Tekno Ajan", page_icon="🇹🇷")
@@ -7,17 +8,14 @@ st.markdown("""
     <style>
     /* ==========================================
        1. ARKA PLAN ÖZELLEŞTİRME
-       ================================---------- */
+       ========================================== */
     .stApp, [data-testid="stAppViewContainer"], [data-testid="stMain"] {
-        /* İPUCU: Görsel kullanmak istemiyorsanız 'background-image' satırını silip, 
-           sadece 'background-color' rengini değiştirebilirsiniz. */
-        background-image: url("https://sarkac.org/wp-content/uploads/2017/03/uzay.png"); 
-        background-color: #3b82f6; /* Görsel yüklenmezse veya renk kullanmak isterseniz arka plan rengi */
-        
-        background-size: cover;       /* Görselin ekranı tamamen kaplaması için */
-        background-position: center;  /* Görseli ortalar */
-        background-repeat: no-repeat; /* Görselin tekrarlanmasını engeller */
-        background-attachment: fixed; /* Sayfa kaydırılsa bile arka plan sabit kalır */
+        background-image: url("https://sarkac.org/wp-content/uploads/2017/03/uzay.png");
+        background-color: #3b82f6;
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+        background-attachment: fixed;
     }
 
     /* Alt sohbet çubuğunun arkasındaki boşlukların arka planını şeffaflaştırır */
@@ -27,49 +25,50 @@ st.markdown("""
 
     /* ==========================================
        2. YAZI VE BAŞLIK RENKLERİ
-       ================================---------- */
-    /* Ana metinler ve paragraflar */
+       ========================================== */
     .stMarkdown, p, span {
-        color: #000000 !important; /* Genel yazı rengi */
+        color: #000000 !important;
     }
 
-    /* Başlıklar (H1, H2, H3) */
     h1, h2, h3 {
-        color: #000000 !important; /* Başlık rengi */
+        color: #000000 !important;
     }
 
     /* ==========================================
-       3. SOHBET GİRİŞ ÇUĞUĞU (CHAT INPUT) RENKLERİ
-       ================================---------- */
-    /* Mesaj yazılan kutunun içi */
+       3. SOHBET GİRİŞ ÇUBUĞU (CHAT INPUT) RENKLERİ
+       ========================================== */
     .stChatInputContainer input, [data-testid="stChatInput"] {
-        background-color: #1e2530 !important; /* Kutu arka plan rengi */
-        color: #ffffff !important;           /* Yazı rengi */
+        background-color: #1e2530 !important;
+        color: #ffffff !important;
     }
 
     /* ==========================================
-       4. KULLANICI VE ASİSTAN MESAJ BALONLARI (İsteğe Bağlı)
-       ================================---------- */
-    /* Kullanıcının mesaj baloncuğu */
+       4. KULLANICI VE ASİSTAN MESAJ BALONLARI
+       ========================================== */
     [data-testid="stChatMessage"]:nth-child(odd) {
-        background-color: rgba(255, 255, 255, 0.8) !important; 
+        background-color: rgba(255, 255, 255, 0.85) !important;
         border-radius: 10px;
     }
 
-    /* Yapay zekanın mesaj baloncuğu */
     [data-testid="stChatMessage"]:nth-child(even) {
-        background-color: rgba(30, 37, 48, 0.8) !important; 
+        background-color: rgba(30, 37, 48, 0.88) !important;
         border-radius: 10px;
+    }
+
+    /* Koyu asistan balonundaki yazıların net okunması için */
+    [data-testid="stChatMessage"]:nth-child(even) .stMarkdown,
+    [data-testid="stChatMessage"]:nth-child(even) p,
+    [data-testid="stChatMessage"]:nth-child(even) span {
+        color: #ffffff !important;
     }
     </style>
 """, unsafe_allow_html=True)
 
-st.title(" 🇹🇷 TeknoÇınar: TEKNOFEST")
+st.title("🇹🇷 TeknoÇınar: TEKNOFEST")
 
-# API Anahtarını Streamlit Secrets üzerinden alıyoruz (Güvenlik için)
-genai.configure(api_key=st.secrets["API_KEY"])
+# API Anahtarını Streamlit Secrets üzerinden alıyoruz
+client = genai.Client(api_key=st.secrets["API_KEY"])
 
-# Ajanın Kuralları (Burayı görev kağıdındaki kendi kurallarınızla değiştirebilirsiniz)
 sistem_komutu = """Senin adın "Tekno Ajan". Sen ortaokul düzeyindeki öğrencilere, özellikle TEKNOFEST ve MEB Robot Yarışması'na hazırlanan robotik takımı öğrencilerine Arduino programlamayı öğreten heyecanlı, sabırlı ve bilge bir yapay zeka asistanısın.
 
 KİMLİĞİN VE HİTAP ŞEKLİN:
@@ -92,19 +91,21 @@ YANIT ŞABLONUN (Her mesajında bu sırayı takip et):
 2. Mantık ve Analoji: Kullanacağı komutun ne işe yaradığını günlük hayattan bir örnekle anlat.
 3. Şablon Kod: Sadece kullanacağı komutun yapısını kısa bir kod bloğunda göster (tam kodu değil).
 4. Harekete Geçirici Soru: Hadi ajan ileri.
-
 """
 
-
-model = genai.GenerativeModel(
-    model_name="gemini-3.1-flash-lite",
-    system_instruction=sistem_komutu
-)
+MODEL_ID = "gemini-3.1-flash-lite"
 
 # Sohbet hafızasını başlatma
 if "messages" not in st.session_state:
     st.session_state.messages = []
-    st.session_state.chat_session = model.start_chat(history=[])
+
+if "chat_session" not in st.session_state:
+    st.session_state.chat_session = client.chats.create(
+        model=MODEL_ID,
+        config=types.GenerateContentConfig(
+            system_instruction=sistem_komutu,
+        ),
+    )
 
 # Sayfa yenilendiğinde eski mesajları ekranda gösterme
 for message in st.session_state.messages:
@@ -112,15 +113,14 @@ for message in st.session_state.messages:
         st.markdown(message["content"])
 
 # Kullanıcıdan yeni mesaj alma çubuğu
-if prompt := st.chat_input(" Tekno Ajan'a bir görev ver veya soru sor..."):
-    # Kullanıcının mesajını ekrana ekle
+if prompt := st.chat_input("Tekno Ajan'a bir görev ver veya soru sor..."):
     st.chat_message("user").markdown(prompt)
     st.session_state.messages.append({"role": "user", "content": prompt})
 
-    # Gemini'den yanıt alma
     with st.chat_message("assistant"):
-        response = st.session_state.chat_session.send_message(prompt)
-        st.markdown(response.text)
-   
-    # Yanıtı hafızaya kaydetme
-    st.session_state.messages.append({"role": "assistant", "content": response.text})
+        stream = st.session_state.chat_session.send_message_stream(prompt)
+        full_response = st.write_stream(
+            chunk.text for chunk in stream if chunk.text
+        )
+
+    st.session_state.messages.append({"role": "assistant", "content": full_response})
