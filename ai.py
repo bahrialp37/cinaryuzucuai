@@ -1,6 +1,7 @@
+import time
 import streamlit as st
 from google import genai
-from google.genai import types
+from google.genai import errors, types
 
 # Sayfa tasarımı
 st.set_page_config(page_title="Tekno Ajan", page_icon="🇹🇷")
@@ -133,14 +134,32 @@ if prompt := st.chat_input("Tekno Ajan'a bir görev ver veya soru sor..."):
     st.chat_message("user").markdown(prompt)
     st.session_state.messages.append({"role": "user", "content": prompt})
 
-    # Gemini'den akışlı yanıt alma
+    # Gemini'den akışlı yanıt alma (503 yoğunluklarına karşı tekrar denemeli)
     with st.chat_message("assistant"):
-        try:
-            stream = st.session_state.chat_session.send_message_stream(prompt)
-            full_response = st.write_stream(
-                chunk.text for chunk in stream if chunk.text
-            )
-            if full_response:
-                st.session_state.messages.append({"role": "assistant", "content": full_response})
-        except Exception as e:
-            st.error(f"Bir hata oluştu: {e}")
+        max_retries = 3
+        wait_seconds = 2
+        success = False
+
+        for attempt in range(1, max_retries + 1):
+            try:
+                stream = st.session_state.chat_session.send_message_stream(prompt)
+                full_response = st.write_stream(
+                    chunk.text for chunk in stream if chunk.text
+                )
+                if full_response:
+                    st.session_state.messages.append({"role": "assistant", "content": full_response})
+                success = True
+                break
+            except errors.APIError as e:
+                if e.code == 503 and attempt < max_retries:
+                    st.warning(f"Sunucuda anlık yoğunluk var, tekrar deneniyor ({attempt}/{max_retries})...")
+                    time.sleep(wait_seconds * attempt)
+                else:
+                    st.error(f"API Hatası ({e.code}): {e.message}")
+                    break
+            except Exception as e:
+                st.error(f"Beklenmeyen bir hata oluştu: {e}")
+                break
+
+        if not success and st.session_state.messages and st.session_state.messages[-1]["role"] == "user":
+            st.caption("İpucu: Birkaç saniye sonra aynı soruyu tekrar gönderebilirsin.")
