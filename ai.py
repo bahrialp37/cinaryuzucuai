@@ -12,7 +12,7 @@ st.markdown("""
        1. ARKA PLAN ÖZELLEŞTİRME
        ========================================== */
     .stApp, [data-testid="stAppViewContainer"], [data-testid="stMain"] {
-        background-image: url("https://sarkac.org/wp-content/uploads/2017/03/uzay.png");
+        background-image: url("https://media.istockphoto.com/id/622182404/tr/foto%C4%9Fraf/seascape-during-sundown-beautiful-natural-seascape.jpg?s=612x612&w=0&k=20&c=mYUNi5p-vWp1dOi4oyJr1STTetBQfNbiejFCx3mroiM=");
         background-color: #3b82f6;
         background-size: cover;
         background-position: center;
