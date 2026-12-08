@@ -29,11 +29,11 @@ st.markdown("""
        2. YAZI VE BAŞLIK RENKLERİ
        ========================================== */
     .stMarkdown, p, span {
-        color: #000000 !important;
+        color: #ffffff !important;
     }
 
     h1, h2, h3 {
-        color: #000000 !important;
+        color: #ffffff !important;
     }
 
     /* ==========================================
@@ -41,7 +41,7 @@ st.markdown("""
        ========================================== */
     .stChatInputContainer input, [data-testid="stChatInput"] {
         background-color: #1e2530 !important;
-        color: #ffffff !important;
+        color: #000000 !important;
     }
 
     /* ==========================================
