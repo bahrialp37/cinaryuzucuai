@@ -5,7 +5,7 @@ from google.genai import types
 from groq import Groq
 
 # Sayfa tasarımı
-st.set_page_config(page_title="Tekno Ajan", page_icon="🇹🇷")
+st.set_page_config(page_title="Tekno Çınar", page_icon="🇹🇷")
 
 st.markdown("""
     <style>
@@ -200,7 +200,7 @@ st.markdown("""
     </style>
 """, unsafe_allow_html=True)
 
-st.title("🇹🇷⚡ TEKNOAJAN: TEKNOFEST & Arduino Üssü")
+st.title("🇹🇷⚡ TEKNOÇINAR & Arduino Üssü")
 
 # Esnek Secret Okuyucu (Büyük/küçük harf duyarsız)
 def get_secret_ci(*possible_names):
