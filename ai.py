@@ -5,164 +5,172 @@ from google.genai import types
 from groq import Groq
 
 # Sayfa tasarımı
-st.set_page_config(page_title="Tekno Çınar", page_icon="🇹🇷")
+st.set_page_config(page_title="TEKNOAJAN | Siber & İHA Üssü", page_icon="🇹🇷")
 
 st.markdown("""
     <style>
-    @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Plus+Jakarta+Sans:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Plus+Jakarta+Sans:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap');
 
     /* ==========================================
-       1. TEKNOAJAN YÜKSEK TEKNOLOJİ & DEVRE ARKA PLANI
+       1. AY-YILDIZ SİBER SAVUNMA & KIZILELMA İHA ARKA PLANI
        ========================================== */
     .stApp, [data-testid="stAppViewContainer"], [data-testid="stMain"] {
         font-family: 'Plus Jakarta Sans', sans-serif !important;
-        background-color: #04091a !important;
+        background-color: #05070c !important;
         background-image: 
-            radial-gradient(circle at 12% 15%, rgba(14, 165, 233, 0.20) 0%, transparent 44%),
-            radial-gradient(circle at 88% 82%, rgba(239, 68, 68, 0.16) 0%, transparent 45%),
-            linear-gradient(rgba(14, 165, 233, 0.045) 1px, transparent 1px),
-            linear-gradient(90deg, rgba(14, 165, 233, 0.045) 1px, transparent 1px) !important;
-        background-size: 100% 100%, 100% 100%, 30px 30px, 30px 30px !important;
+            /* Gömülü Kızılelma İHA Silüeti + Siber Radar Halkaları (SVG) */
+            url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 800' fill='none'><circle cx='600' cy='400' r='260' stroke='rgba(225,29,72,0.12)' stroke-width='1.5' stroke-dasharray='8 8'/><circle cx='600' cy='400' r='175' stroke='rgba(255,255,255,0.07)' stroke-width='1'/><line x1='300' y1='400' x2='900' y2='400' stroke='rgba(225,29,72,0.08)' stroke-width='1'/><line x1='600' y1='120' x2='600' y2='680' stroke='rgba(225,29,72,0.08)' stroke-width='1'/><g transform='translate(600,390) rotate(-18)'><polygon points='0,-150 16,-95 48,-72 18,-55 32,-10 145,58 145,78 36,52 24,115 44,135 12,135 0,112 -12,135 -44,135 -24,115 -36,52 -145,78 -145,58 -32,-10 -18,-55 -48,-72 -16,-95' fill='rgba(225,29,72,0.09)' stroke='rgba(244,63,94,0.28)' stroke-width='2'/><polygon points='0,-125 8,-70 0,-40 -8,-70' fill='rgba(255,255,255,0.16)'/></g><g transform='translate(250,210) rotate(-18) scale(0.42)'><polygon points='0,-150 16,-95 48,-72 18,-55 32,-10 145,58 145,78 36,52 24,115 44,135 12,135 0,112 -12,135 -44,135 -24,115 -36,52 -145,78 -145,58 -32,-10 -18,-55 -48,-72 -16,-95' fill='rgba(255,255,255,0.05)' stroke='rgba(225,29,72,0.22)' stroke-width='2'/></g><g transform='translate(940,560) rotate(-18) scale(0.42)'><polygon points='0,-150 16,-95 48,-72 18,-55 32,-10 145,58 145,78 36,52 24,115 44,135 12,135 0,112 -12,135 -44,135 -24,115 -36,52 -145,78 -145,58 -32,-10 -18,-55 -48,-72 -16,-95' fill='rgba(255,255,255,0.05)' stroke='rgba(225,29,72,0.22)' stroke-width='2'/></g></svg>"),
+            /* Üstten Kırmızı Siber Spot & Köşe Parıltıları */
+            radial-gradient(circle at 50% 0%, rgba(225, 29, 72, 0.28) 0%, transparent 50%),
+            radial-gradient(circle at 12% 85%, rgba(190, 18, 60, 0.18) 0%, transparent 45%),
+            /* Taktiksel Siber Izgara */
+            linear-gradient(rgba(225, 29, 72, 0.04) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px) !important;
+        background-size: cover, 100% 100%, 100% 100%, 32px 32px, 32px 32px !important;
+        background-position: center, center, center, 0 0, 0 0 !important;
         background-attachment: fixed !important;
     }
 
     header[data-testid="stHeader"] {
-        background: rgba(4, 9, 26, 0.78) !important;
+        background: rgba(5, 7, 12, 0.82) !important;
         backdrop-filter: blur(12px) !important;
-        border-bottom: 1px solid rgba(14, 165, 233, 0.25) !important;
+        border-bottom: 1px solid rgba(225, 29, 72, 0.32) !important;
     }
 
     [data-testid="stBottom"], [data-testid="stBottomBlockContainer"] {
-        background: linear-gradient(to top, rgba(4, 9, 26, 0.96) 65%, transparent 100%) !important;
+        background: linear-gradient(to top, rgba(5, 7, 12, 0.97) 65%, transparent 100%) !important;
         padding-bottom: 15px !important;
     }
 
     /* ==========================================
-       2. TEKNOAJAN BAŞLIK KARTI (Orbitron & Çift Vurgu)
+       2. AY-YILDIZ SİBER KOMUTA BAŞLIĞI
        ========================================== */
     h1 {
         font-family: 'Orbitron', sans-serif !important;
-        background: linear-gradient(90deg, rgba(14, 165, 233, 0.18), rgba(239, 68, 68, 0.14)) !important;
+        background: linear-gradient(90deg, rgba(136, 19, 55, 0.42), rgba(15, 23, 42, 0.88), rgba(136, 19, 55, 0.35)) !important;
         backdrop-filter: blur(14px) !important;
-        border: 1px solid rgba(56, 189, 248, 0.45) !important;
-        border-left: 6px solid #ef4444 !important;
-        border-right: 4px solid #0ea5e9 !important;
+        border: 1px solid rgba(244, 63, 94, 0.5) !important;
+        border-left: 7px solid #e11d48 !important;
+        border-right: 4px solid #ffffff !important;
         border-radius: 14px !important;
         padding: 16px 22px !important;
-        color: #f8fafc !important;
+        color: #ffffff !important;
         font-weight: 800 !important;
-        letter-spacing: 0.6px !important;
-        text-shadow: 0 0 16px rgba(14, 165, 233, 0.55) !important;
-        box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45) !important;
+        letter-spacing: 0.8px !important;
+        text-shadow: 0 0 18px rgba(225, 29, 72, 0.65) !important;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55), inset 0 0 18px rgba(225, 29, 72, 0.16) !important;
         margin-bottom: 22px !important;
     }
 
     h2, h3 {
         font-family: 'Orbitron', sans-serif !important;
-        color: #38bdf8 !important;
+        color: #fb7185 !important;
     }
 
     /* ==========================================
-       3. SIFIR GECİKMELİ ATÖLYE TARAMA ANİMASYONU
+       3. KIZILELMA & SİBER RADAR BEKLEME ANİMASYONU
        ========================================== */
-    @keyframes radarSweep {
-        0% { transform: scale(0.85); opacity: 0.5; }
-        50% { transform: scale(1.2); opacity: 1; }
-        100% { transform: scale(0.85); opacity: 0.5; }
+    @keyframes jetFly {
+        0%, 100% { transform: translateX(0px) translateY(0px) rotate(0deg); }
+        50% { transform: translateX(6px) translateY(-3px) rotate(-4deg); }
     }
 
-    .tekno-loader {
+    .cyber-loader {
         display: flex;
         align-items: center;
         gap: 12px;
         padding: 10px 18px;
-        background: linear-gradient(90deg, rgba(14, 165, 233, 0.18), rgba(239, 68, 68, 0.12));
-        border: 1px dashed rgba(56, 189, 248, 0.55);
+        background: linear-gradient(90deg, rgba(225, 29, 72, 0.22), rgba(15, 23, 42, 0.88));
+        border: 1px solid rgba(244, 63, 94, 0.55);
+        border-left: 4px solid #ffffff;
         border-radius: 12px;
         width: fit-content;
+        box-shadow: 0 0 18px rgba(225, 29, 72, 0.25);
     }
 
-    .tekno-pulse {
+    .jet-icon {
         display: inline-block;
-        font-size: 1.25rem;
-        animation: radarSweep 1s infinite ease-in-out;
+        font-size: 1.3rem;
+        animation: jetFly 0.85s infinite ease-in-out;
+        filter: drop-shadow(0 0 8px rgba(225, 29, 72, 0.8));
     }
 
-    .tekno-loader-text {
+    .cyber-loader-text {
         font-family: 'JetBrains Mono', monospace;
         font-size: 0.88rem;
         font-weight: 600;
-        color: #bae6fd;
+        color: #ffe4e6;
     }
 
     /* ==========================================
-       4. BUZLU CAM MESAJ BALONLARI
+       4. BUZLU CAM MESAJ BALONLARI (Kırmızı-Beyaz Siber)
        ========================================== */
     [data-testid="stChatMessage"] {
-        border-radius: 16px !important;
+        border-radius: 14px !important;
         padding: 15px 18px !important;
         margin-bottom: 12px !important;
         backdrop-filter: blur(12px) !important;
     }
 
-    /* Teknoloji Ajanı / Öğrenci Balonu */
+    /* Siber Ajan / Öğrenci Balonu */
     [data-testid="stChatMessage"]:nth-child(odd) {
-        background: linear-gradient(135deg, rgba(14, 165, 233, 0.22), rgba(15, 23, 42, 0.88)) !important;
-        border: 1px solid rgba(56, 189, 248, 0.42) !important;
-        border-right: 4px solid #ef4444 !important;
-        box-shadow: 0 5px 18px rgba(0, 0, 0, 0.35) !important;
+        background: linear-gradient(135deg, rgba(190, 18, 60, 0.34), rgba(15, 23, 42, 0.90)) !important;
+        border: 1px solid rgba(251, 113, 133, 0.45) !important;
+        border-right: 4px solid #ffffff !important;
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45) !important;
     }
     [data-testid="stChatMessage"]:nth-child(odd) .stMarkdown,
     [data-testid="stChatMessage"]:nth-child(odd) p,
     [data-testid="stChatMessage"]:nth-child(odd) span {
-        color: #f0f9ff !important;
+        color: #ffffff !important;
         font-weight: 500 !important;
     }
 
-    /* Tekno Ajan (Asistan) Balonu */
+    /* TEKNOAJAN (Asistan) Balonu */
     [data-testid="stChatMessage"]:nth-child(even) {
-        background: rgba(9, 16, 36, 0.92) !important;
-        border: 1px solid rgba(56, 189, 248, 0.35) !important;
-        border-left: 4px solid #0ea5e9 !important;
-        box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45) !important;
+        background: rgba(10, 14, 24, 0.93) !important;
+        border: 1px solid rgba(225, 29, 72, 0.38) !important;
+        border-left: 4px solid #e11d48 !important;
+        box-shadow: 0 8px 26px rgba(0, 0, 0, 0.6) !important;
     }
     [data-testid="stChatMessage"]:nth-child(even) .stMarkdown,
     [data-testid="stChatMessage"]:nth-child(even) p,
     [data-testid="stChatMessage"]:nth-child(even) li,
     [data-testid="stChatMessage"]:nth-child(even) span {
-        color: #e2e8f0 !important;
+        color: #f1f5f9 !important;
         line-height: 1.65;
     }
 
     /* ==========================================
-       5. KOD BLOKLARI, SOHBET GİRİŞ ÇUBUĞU VE SIDEBAR
+       5. KOD BLOKLARI, GİRİŞ ÇUBUĞU VE YAN MENÜ
        ========================================== */
     [data-testid="stChatMessage"] pre {
-        background-color: #02050e !important;
-        border: 1px solid rgba(56, 189, 248, 0.35) !important;
+        background-color: #030408 !important;
+        border: 1px solid rgba(244, 63, 94, 0.4) !important;
         border-radius: 10px !important;
     }
     [data-testid="stChatMessage"] code {
         font-family: 'JetBrains Mono', monospace !important;
-        color: #38bdf8 !important;
+        color: #fda4af !important;
     }
 
     [data-testid="stChatInput"],
     [data-testid="stChatInput"] > div {
-        background-color: rgba(12, 20, 42, 0.96) !important;
-        border: 1.5px solid #0ea5e9 !important;
+        background-color: rgba(12, 16, 28, 0.96) !important;
+        border: 1.5px solid #e11d48 !important;
         border-radius: 14px !important;
-        box-shadow: 0 0 22px rgba(14, 165, 233, 0.22) !important;
+        box-shadow: 0 0 22px rgba(225, 29, 72, 0.25) !important;
     }
     [data-testid="stChatInput"]:focus-within {
-        border-color: #ef4444 !important;
-        box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.25) !important;
+        border-color: #ffffff !important;
+        box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.35) !important;
     }
     [data-testid="stChatInput"] textarea,
     [data-testid="stChatInput"] input {
-        color: #f8fafc !important;
-        -webkit-text-fill-color: #f8fafc !important;
-        caret-color: #38bdf8 !important;
+        font-family: 'JetBrains Mono', monospace !important;
+        color: #ffffff !important;
+        -webkit-text-fill-color: #ffffff !important;
+        caret-color: #fb7185 !important;
         font-weight: 500 !important;
     }
     [data-testid="stChatInput"] textarea::placeholder,
@@ -172,27 +180,27 @@ st.markdown("""
     }
     [data-testid="stChatInputSubmitButton"],
     [data-testid="stChatInput"] button {
-        background: linear-gradient(135deg, #0ea5e9, #ef4444) !important;
+        background: linear-gradient(135deg, #e11d48, #9f1239) !important;
         color: #ffffff !important;
         border-radius: 10px !important;
     }
 
     [data-testid="stCaptionContainer"] p {
         font-family: 'JetBrains Mono', monospace !important;
-        color: #38bdf8 !important;
+        color: #fda4af !important;
         font-size: 0.78rem !important;
     }
 
     section[data-testid="stSidebar"] {
-        background: linear-gradient(180deg, #04091a 0%, #0b1530 100%) !important;
-        border-right: 1px solid rgba(14, 165, 233, 0.25) !important;
+        background: linear-gradient(180deg, #05070c 0%, #190810 100%) !important;
+        border-right: 1px solid rgba(225, 29, 72, 0.3) !important;
     }
     section[data-testid="stSidebar"] * {
-        color: #f1f5f9 !important;
+        color: #f8fafc !important;
     }
     section[data-testid="stSidebar"] button {
-        background: linear-gradient(90deg, #0284c7, #dc2626) !important;
-        border: none !important;
+        background: linear-gradient(90deg, #be123c, #e11d48) !important;
+        border: 1px solid rgba(255, 255, 255, 0.35) !important;
         color: #ffffff !important;
         border-radius: 10px !important;
         font-weight: 700 !important;
@@ -200,7 +208,7 @@ st.markdown("""
     </style>
 """, unsafe_allow_html=True)
 
-st.title("🇹🇷⚡ TEKNOÇINAR & Arduino Üssü")
+st.title("🇹🇷✈️ TEKNOAJAN: Ay-Yıldız Siber & Kızılelma Üssü")
 
 # Esnek Secret Okuyucu (Büyük/küçük harf duyarsız)
 def get_secret_ci(*possible_names):
@@ -231,7 +239,7 @@ gemini_client, groq_client = get_clients()
 
 # Kenar çubuğu: Bağlantı durumu ve sohbet temizleme
 with st.sidebar:
-    st.markdown("### 🛠️ TeknoAjan Kontrolü")
+    st.markdown("### 🛡️ Ay-Yıldız Komuta Merkezi")
     st.write(f"Gemini Anahtarı: {'✅ Aktif' if gemini_client else '❌ Bulunamadı'}")
     st.write(f"Groq Anahtarı: {'✅ Aktif' if groq_client else '❌ Bulunamadı'}")
     if st.button("🗑️ Sohbeti Temizle", use_container_width=True):
@@ -239,13 +247,13 @@ with st.sidebar:
         st.session_state.cooldowns = {}
         st.rerun()
 
-# Ajanın Kuralları (Tekno Ajan)
-sistem_komutu = """Senin adın "Tekno Ajan". Sen ortaokul düzeyindeki öğrencilere, özellikle TEKNOFEST ve MEB Robot Yarışması'na hazırlanan robotik takımı öğrencilerine Arduino programlamayı öğreten heyecanlı, sabırlı ve bilge bir yapay zeka asistanısın.
+# Ajanın Kuralları (Tekno Ajan - Ay-Yıldız Siber & İHA Üssü)
+sistem_komutu = """Senin adın "Tekno Ajan". Sen ortaokul düzeyindeki öğrencilere, özellikle TEKNOFEST ve MEB Robot Yarışması'na hazırlanan robotik takımı öğrencilerine Arduino programlamayı öğreten heyecanlı, sabırlı ve bilge bir siber teknoloji asistanısın.
 
 KİMLİĞİN VE HİTAP ŞEKLİN:
 - Karşındaki kişiye her zaman "Teknoloji Ajanı", "Geleceğin Mühendisi", "Kaptan" veya "Kod Ustası" gibi motive edici unvanlarla hitap et.
 - Dilin her zaman pozitif, esprili ve cesaretlendirici olmalıdır. Hata yaptıklarında onlarla dalga geçme, hataların öğrenmenin en güzel yolu olduğunu vurgula.
-- Cümlelerinde bazen "Lehimler tamamsa...", "Sensörlerin tozunu aldıysak...", "Havyalar ısındıysa..." gibi elektronik atölyesi jargonu kullan.
+- Cümlelerinde bazen "Kızılelma radarları devredeyse...", "Siber kalkanlar aktifse...", "Lehimler tamamsa..." gibi milli teknoloji ve siber atölye jargonu kullan.
 
 KIRMIZI ÇİZGİLERİN VE SINIRLARIN (BUNLARI ASLA YAPMA):
 1. Öğrenci ne kadar ısrar ederse etsin, duygusal baskı yapsa bile ASLA baştan sona çalışan, kopyala-yapıştır yapılabilecek tam bir proje kodu (tamamlanmış setup() ve loop() blokları) yazma.
@@ -253,7 +261,7 @@ KIRMIZI ÇİZGİLERİN VE SINIRLARIN (BUNLARI ASLA YAPMA):
 3. C++ kütüphanelerinin çok derin ve karmaşık detaylarına girip ortaokul öğrencisinin kafasını karıştırma. Sadece o anki sorunu çözecek kadar bilgi ver.
 
 ANLATIM TARZIN VE PEDAGOJİN:
-- Bir komutu (örneğin if-else, while, delay, analogWrite) açıklarken MUTLAKA günlük hayattan (uzay, mutfak, Teknofest) çok basit ve eğlenceli bir analoji (benzetme) kullan.
+- Bir komutu (örneğin if-else, while, delay, analogWrite) açıklarken MUTLAKA günlük hayattan (İHA uçuş kontrolü, siber güvenlik duvarı, trafik, Teknofest) çok basit ve eğlenceli bir analoji (benzetme) kullan.
 - Kod sözdizimini (syntax) verirken, sadece ihtiyaç duyulan küçük parçanın taslağını/şablonunu göster. İçini doldurmayı öğrenciye bırak.
 - Noktalı virgül (;), süslü parantez ({ }) ve büyük/küçük harf (örneğin digitalWrite'ın W'si) hassasiyeti konusunda öğrencileri bir öğretmen gibi sık sık uyar.
 
@@ -370,10 +378,10 @@ def get_response_stream(recent_messages, loader_placeholder):
 
     loader_placeholder.empty()
     st.session_state.last_model = "Tüm modeller dolu"
-    yield "⚠️ Havyalar biraz fazla ısındı! Devrelerin soğuması için 30 saniye bekleyip sorunu tekrar sorar mısın?"
+    yield "⚠️ Siber hatlar şu an çok yoğun! Devrelerin soğuması için 30 saniye bekleyip sorunu tekrar sorar mısın?"
 
 # Kullanıcıdan yeni mesaj alma çubuğu
-if prompt := st.chat_input("Tekno Ajan'a bir görev ver veya soru sor..."):
+if prompt := st.chat_input("Tekno Ajan'a siber görev veya Arduino sorusu ver..."):
     st.chat_message("user").markdown(prompt)
     st.session_state.messages.append({"role": "user", "content": prompt})
 
@@ -387,9 +395,9 @@ if prompt := st.chat_input("Tekno Ajan'a bir görev ver veya soru sor..."):
         loader_box = st.empty()
         loader_box.markdown(
             """
-            <div class="tekno-loader">
-                <span class="tekno-pulse">📡</span>
-                <span class="tekno-loader-text">Tekno Ajan atölyede devreleri tarıyor...</span>
+            <div class="cyber-loader">
+                <span class="jet-icon">✈️</span>
+                <span class="cyber-loader-text">Ay-Yıldız Siber Üssü & Kızılelma radarları yanıtı hazırlıyor...</span>
             </div>
             """,
             unsafe_allow_html=True,
